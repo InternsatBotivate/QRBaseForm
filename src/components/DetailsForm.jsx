@@ -10,6 +10,51 @@ const DetailsForm = () => {
 
     const [status, setStatus] = useState('idle'); // idle, submitting, success, error
 
+    // Function to add Botivate contact to user's phone (works on Android, iOS, and all devices)
+    const addToContacts = () => {
+        // Botivate contact details
+        const name = 'Botivate';
+        const company = 'Demo';
+        const phone = '7000041821';
+        const email = 'pratap@03gmail.com';
+        const website = 'https://www.botivate.in';
+
+        // Create vCard data with proper format
+        const vCard = [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            'N:;' + name + ';;;',
+            'FN:' + name,
+            'ORG:' + company,
+            'TEL;TYPE=CELL:' + phone,
+            'EMAIL:' + email,
+            'URL:' + website,
+            'END:VCARD'
+        ].join('\n');
+
+        // Create Blob - this approach works on Android
+        const blob = new Blob([vCard], { type: 'text/vcard' });
+        const url = URL.createObjectURL(blob);
+
+        // Create and configure link
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Botivate.vcf';
+        link.style.display = 'none';
+
+        // Append to body (required for Android)
+        document.body.appendChild(link);
+
+        // Trigger click
+        link.click();
+
+        // Cleanup after a delay (for Android compatibility)
+        setTimeout(() => {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }, 100);
+    };
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({
@@ -79,6 +124,9 @@ const DetailsForm = () => {
             });
 
             setStatus('success');
+
+            // Trigger contact download after successful submission
+            addToContacts();
             // Reset form after successful submission
             setFormData({
                 personName: '',
